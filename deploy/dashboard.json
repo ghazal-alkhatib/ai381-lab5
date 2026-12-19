@@ -1,0 +1,39 @@
+{
+  "uid": "churn-api",
+  "title": "Churn API",
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {"from": "now-30m", "to": "now"},
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Requests per second (by path)",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (path) (rate(http_requests_total{namespace=\"default\"}[1m]))", "legendFormat": "{{path}}"}]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "p95 latency of /predict",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"default\", path=\"/predict\"}[5m])))", "legendFormat": "p95"}]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Error rate of /predict (non-2xx share)",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum(rate(http_requests_total{namespace=\"default\", path=\"/predict\", status!~\"2..\"}[5m])) / sum(rate(http_requests_total{namespace=\"default\", path=\"/predict\"}[5m]))", "legendFormat": "error rate"}]
+    },
+    {
+      "id": 4, "type": "bargauge", "title": "Prediction distribution (last 15 min)",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "options": {"orientation": "vertical", "displayMode": "basic", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (le) (increase(churn_prediction_probability_bucket{namespace=\"default\"}[15m]))", "legendFormat": "{{le}}", "format": "heatmap", "instant": true}]
+    }
+  ]
+}

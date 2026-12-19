@@ -10,3 +10,11 @@ resources:
 images:
   - name: ghcr.io/ghazal-alkhatib/ai381-lab5
     newTag: "832ca00"
+configMapGenerator:
+  - name: churn-api-dashboard
+    files:
+      - dashboard.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      disableNameSuffixHash: true
