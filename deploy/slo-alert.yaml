@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: churn-api-slo
+  labels:
+    app: churn-api
+spec:
+  groups:
+    - name: churn-api-slo
+      rules:
+        - record: churn:predict_slow_ratio:5m
+          expr: |
+            1 - (
+              sum(rate(http_request_duration_seconds_bucket{namespace="default", path="/predict", le="0.25"}[5m]))
+              /
+              sum(rate(http_request_duration_seconds_count{namespace="default", path="/predict"}[5m]))
+            )
+        - alert: ChurnPredictLatencySLOBreach
+          expr: churn:predict_slow_ratio:5m > 0.01
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "More than 1% of /predict requests are slower than 250 ms"
+            description: "SLO: 99% of /predict requests finish in under 250 ms. Slow share over the last 5 minutes: {{ $value | humanizePercentage }}."
