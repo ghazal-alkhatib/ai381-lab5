@@ -8,4 +8,4 @@ resources:
   - httproute.yaml
 images:
   - name: ghcr.io/ghazal-alkhatib/ai381-lab5
-    newTag: "1c0866e"
+    newTag: "832ca00"
