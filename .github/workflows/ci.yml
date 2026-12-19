@@ -79,3 +79,22 @@ jobs:
             echo "| Digest | \`$DIGEST\` |"
             echo "| Model | \`$(cat health.json)\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  update-deploy:
+    name: point deploy/ at the new image
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update the image tag in deploy/kustomization.yaml
+        run: |
+          TAG="${GITHUB_SHA::7}"
+          sed -i "s/newTag: .*/newTag: \"$TAG\"/" deploy/kustomization.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/kustomization.yaml
+          git commit -m "deploy: churn-api image $TAG" || echo "tag already up to date"
+          git push
