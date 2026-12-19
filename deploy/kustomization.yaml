@@ -6,6 +6,7 @@ resources:
   - hpa.yaml
   - gateway.yaml
   - httproute.yaml
+  - servicemonitor.yaml
 images:
   - name: ghcr.io/ghazal-alkhatib/ai381-lab5
     newTag: "832ca00"
